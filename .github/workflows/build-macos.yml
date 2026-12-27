@@ -1,0 +1,40 @@
+name: Build macOS Native Plugin
+
+on:
+  push:
+    paths:
+      - 'NativeSource/macOS/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    name: Build macOS Bundle
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install CMake
+        run: brew install cmake
+
+      - name: Configure & Build
+        working-directory: NativeSource/macOS
+        run: |
+          mkdir -p build && cd build
+          cmake .. -DCMAKE_BUILD_TYPE=Release \
+                   -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build . -j$(sysctl -n hw.ncpu)
+
+      - name: Prepare output
+        run: |
+          mkdir -p Assets/Plugins/macOS
+          cp -R NativeSource/macOS/build/GameRecorderNative.bundle \
+                   Assets/Plugins/macOS/GameRecorderNative.bundle
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameRecorderNative-macOS
+          path: Assets/Plugins/macOS/GameRecorderNative.bundle
+          retention-days: 14
