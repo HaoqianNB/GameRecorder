@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     runs-on: macos-latest
-    name: Build macOS Bundle
+    name: Build macOS Native Plugin
 
     steps:
       - name: Checkout code
@@ -25,16 +25,27 @@ jobs:
           cmake .. -DCMAKE_BUILD_TYPE=Release \
                    -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
           cmake --build . -j$(sysctl -n hw.ncpu)
+          ls -la  # 👈 列出编译产物，方便确认生成了什么
 
       - name: Prepare output
+        working-directory: NativeSource/macOS/build
         run: |
-          mkdir -p Assets/Plugins/macOS
-          cp -R NativeSource/macOS/build/GameRecorderNative.bundle \
-                   Assets/Plugins/macOS/GameRecorderNative.bundle
+          mkdir -p ../../../Assets/Plugins/macOS
+          # 优先检测 .bundle，没有就用 .dylib
+          if [ -d "GameRecorderNative.bundle" ]; then
+            cp -R GameRecorderNative.bundle ../../../Assets/Plugins/macOS/
+            echo "Found and copied .bundle"
+          elif [ -f "libGameRecorderNative.dylib" ]; then
+            cp libGameRecorderNative.dylib ../../../Assets/Plugins/macOS/
+            echo "Found and copied .dylib"
+          else
+            echo "❌ No output file found!"
+            exit 1
+          fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: GameRecorderNative-macOS
-          path: Assets/Plugins/macOS/GameRecorderNative.bundle
+          path: Assets/Plugins/macOS/
           retention-days: 14
