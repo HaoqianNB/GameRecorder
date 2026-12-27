@@ -8,7 +8,7 @@ set(GR_APPLE_SOURCE "${GR_ROOT}/Assets/Plugins/iOS/GameRecorderNative_Apple.mm")
 add_library(GameRecorderNative SHARED "${GR_APPLE_SOURCE}")
 
 set_target_properties(GameRecorderNative PROPERTIES
-    BUNDLE TRUE
+    # ❌ BUNDLE TRUE   <===== 这一行删掉！！
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_BUNDLE_NAME "GameRecorderNative"
     MACOSX_BUNDLE_BUNDLE_VERSION "1.0"
