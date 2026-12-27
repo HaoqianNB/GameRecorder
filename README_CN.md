@@ -119,3 +119,9 @@ Assets/
     WebGL/                   MediaRecorder 桥接（jslib）
 NativeSource/                Windows / macOS / Android 构建脚本（不在 Assets 内，Unity 不会导入）
 ```
+
+## AI 生成内容说明
+
+本仓库的代码、文档及其他项目材料均在人工智能（AI）的协助下生成。AI 生成的内容可能需要进一步核实；请根据实际内容评估，并对照源代码及目标设备测试技术细节。
+
+完整说明：[AI_GENERATED.md](AI_GENERATED.md)
